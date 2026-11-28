@@ -1,58 +1,51 @@
-/* Service Worker - Escala de Porteiros CCB
-   Rede primeiro, sem usar o cache HTTP do navegador.
-   O cache local só é usado quando estiver sem internet. */
-const CACHE = "escala-ccb-v17";
+/* Funcionamento offline – Escala Auxiliares da Porta
+   A CADA ATUALIZAÇÃO PUBLICADA, aumente o número abaixo (v11 → v12 → v13 ...).
+   É isso que faz celulares e PCs baixarem a versão nova. */
+const CACHE = 'escala-porta-v11';
 const ARQUIVOS = [
-  "./",
-  "./index.html",
-  "./style.css?v=17",
-  "./xlsx.js?v=17",
-  "./app.js?v=17",
-  "./manifest.json",
-  "./icon-192.png",
-  "./icon-512.png",
+  './',
+  './index.html',
+  './style.css',
+  './app.js',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
-self.addEventListener("install", (e) => {
+// instala buscando os arquivos direto do servidor (ignora o cache do navegador)
+self.addEventListener('install', e => {
   e.waitUntil(
-    caches.open(CACHE)
-      .then((c) => Promise.allSettled(ARQUIVOS.map((a) => c.add(new Request(a, { cache: "reload" })))))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE).then(c => c.addAll(ARQUIVOS.map(u => new Request(u, { cache: 'reload' }))))
   );
+  self.skipWaiting();
 });
 
-self.addEventListener("activate", (e) => {
+// remove caches de versões anteriores (inclusive do app antigo)
+self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then((nomes) => Promise.all(nomes.filter((n) => n !== CACHE).map((n) => caches.delete(n))))
+      .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
-self.addEventListener("fetch", (e) => {
-  const req = e.request;
-  const url = new URL(req.url);
-  if (req.method !== "GET" || url.origin !== self.location.origin) return;
-
-  const ehEscala = url.pathname.endsWith("/escala.json");
-  const chaveEscala = new URL("escala.json", self.registration.scope).href;
-
+// rede primeiro, sem cache do navegador (sempre pega o último deploy);
+// sem internet, usa a cópia guardada
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  const mesmoSite = url.origin === location.origin;
+  const busca = mesmoSite ? fetch(e.request.url, { cache: 'no-store' }) : fetch(e.request);
   e.respondWith(
-    fetch(req.url, { cache: "no-cache", credentials: "same-origin" })
-      .then((resp) => {
-        if (resp && resp.ok) {
-          const copia = resp.clone();
-          caches.open(CACHE).then((c) => c.put(ehEscala ? chaveEscala : req, copia));
-        }
-        return resp;
-      })
-      .catch(async () => {
-        if (ehEscala) {
-          const r = await caches.match(chaveEscala);
-          if (r) return r;
-        }
-        return (await caches.match(req, { ignoreSearch: req.mode === "navigate" })) ||
-               (req.mode === "navigate" ? await caches.match("./index.html") : Response.error());
-      })
+    busca.then(r => {
+      if (r.ok && mesmoSite) {
+        const cp = r.clone();
+        caches.open(CACHE).then(c => c.put(e.request, cp));
+      }
+      return r;
+    }).catch(() =>
+      caches.match(e.request, { ignoreSearch: true })
+        .then(r => r || (e.request.mode === 'navigate' ? caches.match('./index.html') : undefined))
+    )
   );
 });

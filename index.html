@@ -1,132 +1,45 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#064e3b">
-  <meta name="description" content="Escala automática dos porteiros da Congregação Cristã no Brasil">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Escala CCB">
-  <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-  <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="style.css?v=17">
-  <title>Escala de Porteiros</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#064e3b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Escala Porta">
+<title>Escala – Auxiliares da Porta</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="topo">
-    <div class="topo-conteudo">
-      <div class="marca">
-        <img src="icon-192.png" alt="" class="logo">
-        <div>
-          <h1>Escala de Porteiros</h1>
-          <p>Congregação Cristã no Brasil</p>
-        </div>
-      </div>
-      <div class="topo-acoes">
-        <button id="btnInstalar" type="button" class="btn claro oculto">Instalar app</button>
-        <button id="btnAdm" type="button" class="btn claro">Modo ADM</button>
-        <button id="btnSair" type="button" class="btn contorno oculto">Sair do ADM</button>
-      </div>
-    </div>
-  </header>
-
-  <main class="container">
-    <section class="painel">
-      <div class="painel-titulo">
-        <h2>Filtros</h2>
-        <button id="btnLimpar" type="button" class="link">Voltar para o mês atual</button>
-      </div>
-      <div class="filtros">
-        <label>Ano
-          <input id="filtroAno" type="number" min="2020" max="2100" inputmode="numeric">
-        </label>
-        <label>Mês
-          <select id="filtroMes">
-            <option value="">Todos os meses</option>
-            <option value="0">Janeiro</option>
-            <option value="1">Fevereiro</option>
-            <option value="2">Março</option>
-            <option value="3">Abril</option>
-            <option value="4">Maio</option>
-            <option value="5">Junho</option>
-            <option value="6">Julho</option>
-            <option value="7">Agosto</option>
-            <option value="8">Setembro</option>
-            <option value="9">Outubro</option>
-            <option value="10">Novembro</option>
-            <option value="11">Dezembro</option>
-          </select>
-        </label>
-        <label>Grupo
-          <select id="filtroGrupo">
-            <option value="">Todos os grupos</option>
-            <option value="1">Grupo 1</option>
-            <option value="2">Grupo 2</option>
-            <option value="3">Grupo 3</option>
-          </select>
-        </label>
-        <label>Nome
-          <input id="filtroNome" type="search" placeholder="Buscar porteiro" autocomplete="off">
-        </label>
-        <label>Data
-          <input id="filtroData" type="date">
-        </label>
-      </div>
-    </section>
-
-    <section id="painelAdm" class="painel adm oculto">
-      <div class="painel-titulo">
-        <div>
-          <h2>Administração dos porteiros</h2>
-          <p>Cadastre os 4 porteiros de cada grupo uma única vez. Um grupo por domingo, em revezamento. As posições alternam automaticamente.</p>
-        </div>
-      </div>
-      <div id="gruposAdm" class="grupos-adm"></div>
-      <div class="acoes">
-        <button id="btnSalvar" type="button" class="btn primario">Salvar alterações</button>
-        <button id="btnDescartar" type="button" class="btn secundario">Descartar alterações</button>
-      </div>
-      <div class="acoes exportacao">
-        <button id="btnExcel" type="button" class="btn primario">Exportar Excel</button>
-        <button id="btnJson" type="button" class="btn secundario">Exportar JSON</button>
-        <label id="lblImportar" class="btn secundario">Importar JSON
-          <input id="inputImportar" type="file" accept=".json,application/json" hidden>
-        </label>
-      </div>
-      <p class="dica">Depois de salvar, clique em <strong>Exportar JSON</strong> e envie o arquivo <strong>escala.json</strong> para a pasta do app no GitHub, substituindo o anterior. Assim a escala fica igual para todos.</p>
-    </section>
-
-    <section class="cabecalho-escala">
-      <div>
-        <h2 id="tituloEscala">Escala</h2>
-        <p id="contador"></p>
-      </div>
-      <span id="origemDados" class="selo"></span>
-    </section>
-
-    <section id="listaEscala" class="grade"></section>
-    <div id="vazio" class="vazio oculto"></div>
-  </main>
-
-  <div id="modalLogin" class="modal oculto" role="dialog" aria-modal="true" aria-labelledby="tituloLogin">
-    <form id="formLogin" class="modal-card">
-      <h2 id="tituloLogin">Acesso administrativo</h2>
-      <p>Informe a senha para editar os porteiros.</p>
-      <label>Senha
-        <input id="inputSenha" type="password" inputmode="numeric" autocomplete="off">
-      </label>
-      <p id="erroLogin" class="erro"></p>
-      <div class="acoes direita">
-        <button id="btnCancelarLogin" type="button" class="btn secundario">Cancelar</button>
-        <button type="submit" class="btn primario">Entrar</button>
-      </div>
-    </form>
+<header class="topo">
+  <div class="titulo">
+    <span class="ccb">Congregação Cristã no Brasil</span>
+    <strong>Auxiliares da Porta</strong>
   </div>
+  <div class="topo-acoes">
+    <button id="btnInstalar" class="instalar-btn" hidden>Instalar app</button>
+    <button id="btnAdm" class="adm-btn">ADM</button>
+  </div>
+</header>
 
-  <div id="toast" class="toast oculto" role="status" aria-live="polite"></div>
+<nav id="abas" class="abas"></nav>
 
-  <script src="xlsx.js?v=17"></script>
-  <script src="app.js?v=17"></script>
+<main>
+  <h1 id="tituloEscala" class="titulo-escala"></h1>
+  <div class="nav-mes">
+    <button id="btnPrev" aria-label="Mês anterior">‹</button>
+    <span id="mesLabel"></span>
+    <button id="btnNext" aria-label="Próximo mês">›</button>
+    <button id="btnHoje" class="hoje-btn">Hoje</button>
+  </div>
+  <section id="lista" class="lista"></section>
+  <p class="obs">Observação: chegar com uma hora de antecedência.</p>
+  <p id="versao" class="versao"></p>
+  <section id="adm" class="adm" hidden></section>
+</main>
+
+<script src="app.js"></script>
 </body>
 </html>
