@@ -4,7 +4,7 @@ const CACHE_PREFIXO = 'escala-adm-v';
 const API_URL = 'https://script.google.com/macros/s/AKfycbyc1aefNiveYIg4IoThpqUSF0ffJmoePYCOiAegTgfyPPkN0YSSGdmKeZAs4q5Kym6kjw/exec';
 /* Links dos apps dos irmãos (opcional – para o botão "Copiar link") */
 const LINKS_APPS = {
-  porta: '',
-  estacionamento: '',
-  som: ''
+  porta: 'https://ccbitapeviboaesperanca.github.io/escala-dos-porteiros-geral/app-porta/',
+  estacionamento: 'https://ccbitapeviboaesperanca.github.io/escala-dos-porteiros-geral/app-estacionamento/',
+  som: 'https://ccbitapeviboaesperanca.github.io/escala-dos-porteiros-geral/app-som/'
 };
