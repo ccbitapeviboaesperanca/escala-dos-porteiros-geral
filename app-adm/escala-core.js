@@ -156,6 +156,19 @@ function datasDoPeriodo(e, ano, mes /* null = ano todo */) {
   return out;
 }
 
+/* Data do próximo culto desta escala (hoje, se hoje tiver culto).
+   Vale mesmo quando o próximo culto é no mês seguinte. */
+function proximoCulto(e) {
+  const h = hojeUTC();
+  return h + mod(e.dia - new Date(h).getUTCDay(), 7) * DIA_MS;
+}
+
+/* Mês em que cai o próximo culto: { ano, mes } */
+function mesDoProximoCulto(e) {
+  const d = new Date(proximoCulto(e));
+  return { ano: d.getUTCFullYear(), mes: d.getUTCMonth() };
+}
+
 /* Aba que abre por padrão: a do próximo culto */
 function escalaDoProximoCulto(escalas) {
   const dHoje = new Date(hojeUTC()).getUTCDay();
@@ -168,7 +181,7 @@ function escalaDoProximoCulto(escalas) {
 function cardsHTML(e, ano, mes) {
   const datas = datasDoPeriodo(e, ano, mes);
   const h = hojeUTC();
-  const proximo = datas.find(t => t >= h);
+  const proximo = proximoCulto(e);
   return datas.map(t => {
     const r = escalaDoDia(e, t);
     const cls = t === h ? 'hoje' : (t === proximo ? 'proximo' : (t < h ? 'passado' : ''));
