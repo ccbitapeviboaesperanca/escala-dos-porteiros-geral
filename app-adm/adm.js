@@ -2,10 +2,14 @@
 /* =========================================================
    ADM único das escalas (Porta, Estacionamento e Som)
    Edita e publica no servidor (Google Planilhas).
+   A senha fica só na memória da página: ao recarregar, fechar
+   ou trocar a senha, o ADM pede a senha de novo.
    ========================================================= */
-const SESS_KEY = 'escalaAdm.senha';
 const $ = id => document.getElementById(id);
 const hoje = new Date();
+
+/* remove a senha que versões anteriores guardavam no navegador */
+try { sessionStorage.removeItem('escalaAdm.senha'); } catch (_) { /* ignora */ }
 
 const state = {
   senha: null,
@@ -22,6 +26,7 @@ const escAtual = () => {
   const a = appAtual();
   return a.dados.escalas.find(e => e.id === state.escId) || a.dados.escalas[0];
 };
+const temSujo = () => Object.values(state.apps).some(x => x.sujo);
 
 /* ---------- mensagens ---------- */
 function msg(txt, tipo) {
@@ -34,8 +39,7 @@ function msg(txt, tipo) {
 async function chamar(corpo) {
   const r = await apiPost(Object.assign({ senha: state.senha }, corpo));
   if (!r.ok && (r.codigo === 'SENHA' || r.codigo === 'BLOQUEADO') && corpo.acao !== 'login') {
-    sair();
-    alert(r.erro);
+    sair(r.erro);
   }
   return r;
 }
@@ -49,32 +53,39 @@ function ocupado(sim, txt) {
 /* ---------- login ---------- */
 async function entrar(senha) {
   if (!apiConfigurada()) { $('erroLogin').textContent = 'Configure a URL do servidor no arquivo config.js.'; return; }
+  if (!senha) { $('erroLogin').textContent = 'Digite a senha.'; return; }
   $('erroLogin').textContent = '';
   $('btnEntrar').disabled = true;
   try {
     const r = await apiPost({ acao: 'login', senha });
     if (!r.ok) { $('erroLogin').textContent = r.erro || 'Senha incorreta.'; return; }
     state.senha = senha;
-    sessionStorage.setItem(SESS_KEY, senha);
+    $('senha').value = '';
     await carregarTudo();
     $('login').hidden = true;
     $('painel').hidden = false;
     $('btnSair').hidden = false;
+    msg('');
     render();
   } catch (err) {
+    state.senha = null;
     $('erroLogin').textContent = 'Não foi possível falar com o servidor. Verifique a internet. (' + err.message + ')';
   } finally {
     $('btnEntrar').disabled = false;
   }
 }
 
-function sair() {
+/* volta para a tela de senha e apaga tudo da memória */
+function sair(aviso) {
   state.senha = null;
-  sessionStorage.removeItem(SESS_KEY);
+  state.apps = {};
+  state.escId = null;
   $('painel').hidden = true;
   $('btnSair').hidden = true;
   $('login').hidden = false;
   $('senha').value = '';
+  $('erroLogin').textContent = aviso || '';
+  $('senha').focus();
 }
 
 async function carregarTudo() {
@@ -129,7 +140,7 @@ function renderPrevia() {
   $('lista').innerHTML = cardsHTML(escAtual(), state.ano, state.mes);
 }
 
-/* ---------- editor (mesma lógica do ADM antigo) ---------- */
+/* ---------- editor ---------- */
 const cicloDe = (e, g) => (g < 0 ? e.ciclo : e.grupos[g].ciclo);
 function setCiclo(e, g, c) { if (g < 0) e.ciclo = c; else e.grupos[g].ciclo = c; }
 
@@ -229,6 +240,7 @@ async function publicar(forcar) {
   ocupado(true, 'Salvando...');
   try {
     const r = await chamar({ acao: 'salvar', app: state.app, dados: a.dados, versaoBase: a.atualizadoEm, forcar: !!forcar });
+    if (!state.senha) return;
     if (r.ok) {
       a.atualizadoEm = r.atualizadoEm; a.publicado = true; a.sujo = false;
       msg(`${APPS_INFO[state.app].nome}: escala publicada. Os irmãos verão a mudança ao abrir o app.`, 'ok');
@@ -268,6 +280,7 @@ async function mostrarHistorico() {
   ocupado(true, 'Buscando histórico...');
   try {
     const r = await chamar({ acao: 'historico', app: state.app });
+    if (!state.senha) return;
     if (!r.ok) throw new Error(r.erro);
     const box = $('historico');
     box.hidden = false;
@@ -289,6 +302,7 @@ async function restaurarVersao(linha) {
   ocupado(true, 'Restaurando...');
   try {
     const r = await chamar({ acao: 'restaurar', app: state.app, linha });
+    if (!state.senha) return;
     if (!r.ok) throw new Error(r.erro);
     ocupado(false);
     await recarregarApp();
@@ -300,18 +314,23 @@ async function restaurarVersao(linha) {
   }
 }
 
+/* troca a senha e volta para a tela de login: é preciso entrar com a senha nova */
 async function trocarSenha() {
+  if (temSujo() && !confirm('Há alterações não publicadas. Elas serão perdidas ao trocar a senha (o ADM pede a senha nova em seguida). Continuar?')) return;
   const nova = prompt('Nova senha do ADM (mínimo 4 caracteres):');
   if (!nova) return;
   if (prompt('Digite a nova senha de novo:') !== nova) return alert('As senhas não conferem.');
+  ocupado(true, 'Trocando a senha...');
   try {
     const r = await chamar({ acao: 'trocarSenha', nova });
+    if (!state.senha) return;
     if (!r.ok) throw new Error(r.erro);
-    state.senha = nova.trim();
-    sessionStorage.setItem(SESS_KEY, state.senha);
-    msg('Senha alterada.', 'ok');
+    ocupado(false);
+    sair('Senha alterada. Entre com a senha nova.');
   } catch (err) {
     msg('Erro ao trocar a senha. (' + err.message + ')', 'erro');
+  } finally {
+    ocupado(false);
   }
 }
 
@@ -319,7 +338,10 @@ async function trocarSenha() {
 document.addEventListener('click', ev => {
   const b = ev.target.closest('button');
   if (!b || state.ocupado) return;
-  const e = state.senha ? escAtual() : null;
+
+  if (b.id === 'btnEntrar') { entrar($('senha').value.trim()); return; }
+  if (!state.senha) return;
+  const e = escAtual();
 
   if (b.dataset.app) {
     lerFormulario(e, true);
@@ -355,9 +377,8 @@ document.addEventListener('click', ev => {
   }
 
   switch (b.id) {
-    case 'btnEntrar': entrar($('senha').value.trim()); break;
     case 'btnSair':
-      if (Object.values(state.apps).some(x => x.sujo) && !confirm('Há alterações não publicadas. Sair mesmo assim?')) return;
+      if (temSujo() && !confirm('Há alterações não publicadas. Sair mesmo assim?')) return;
       sair(); break;
     case 'btnPrev': lerFormulario(e, true); if (--state.mes < 0) { state.mes = 11; state.ano--; } renderPrevia(); break;
     case 'btnNext': lerFormulario(e, true); if (++state.mes > 11) { state.mes = 0; state.ano++; } renderPrevia(); break;
@@ -392,9 +413,10 @@ document.addEventListener('keydown', ev => {
 
 /* qualquer edição marca como não publicado; ao sair do campo, atualiza a prévia */
 document.addEventListener('input', ev => {
-  if (ev.target.closest('#editor') && !ev.target.id.startsWith('admNomes')) marcarSujo();
+  if (state.senha && ev.target.closest('#editor') && !ev.target.id.startsWith('admNomes')) marcarSujo();
 });
 document.addEventListener('change', ev => {
+  if (!state.senha) return;
   if (ev.target.closest('#editor') && !ev.target.id.startsWith('admNomes')) {
     if (lerFormulario(escAtual(), ev.target.id !== 'admBase')) renderPrevia();
     return;
@@ -422,7 +444,7 @@ document.addEventListener('change', ev => {
 });
 
 window.addEventListener('beforeunload', ev => {
-  if (Object.values(state.apps).some(x => x.sujo)) { ev.preventDefault(); ev.returnValue = ''; }
+  if (temSujo()) { ev.preventDefault(); ev.returnValue = ''; }
 });
 
 /* ---------- links dos apps dos irmãos ---------- */
@@ -434,9 +456,7 @@ function renderLinks() {
     : '<p class="ajuda">Preencha os links dos apps em config.js (LINKS_APPS) para copiá-los daqui.</p>';
 }
 
-/* ---------- início ---------- */
+/* ---------- início: sempre começa na tela de senha ---------- */
 renderLinks();
 registrarServiceWorker(CACHE_PREFIXO);
 prepararInstalacao();
-const senhaSalva = sessionStorage.getItem(SESS_KEY);
-if (senhaSalva) entrar(senhaSalva);

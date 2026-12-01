@@ -1,8 +1,8 @@
 /* Funcionamento offline – ADM das Escalas
-   A CADA ATUALIZAÇÃO PUBLICADA NO GITHUB, aumente o número abaixo (1 → 2 → ...).
+   A CADA ATUALIZAÇÃO PUBLICADA NO GITHUB, aumente o número abaixo (2 → 3 → ...).
    A escala em si NÃO depende disso: ela vem do servidor (Google Planilhas). */
 const PREFIXO = 'escala-adm-v';
-const CACHE = PREFIXO + '1';
+const CACHE = PREFIXO + '2';
 const ARQUIVOS = [
   './',
   './index.html',
