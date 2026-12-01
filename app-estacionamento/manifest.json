@@ -1,7 +1,7 @@
 {
   "id": "./",
   "name": "Escala – Irmãos do Estacionamento",
-  "short_name": "Escala Estacionamento",
+  "short_name": "Estacionamento",
   "description": "Escala dos irmãos do estacionamento",
   "lang": "pt-BR",
   "start_url": "./index.html",
