@@ -1,8 +1,8 @@
 /* Funcionamento offline – Escala Irmãos do Estacionamento
-   A CADA ATUALIZAÇÃO PUBLICADA NO GITHUB, aumente o número abaixo (3 → 4 → ...).
+   A CADA ATUALIZAÇÃO PUBLICADA NO GITHUB, aumente o número abaixo (4 → 5 → ...).
    A escala em si NÃO depende disso: ela vem do servidor (Google Planilhas). */
 const PREFIXO = 'escala-estac-v';
-const CACHE = PREFIXO + '3';
+const CACHE = PREFIXO + '4';
 const ARQUIVOS = [
   './',
   './index.html',

@@ -19,13 +19,12 @@ function lerCache() {
 }
 
 const cache = lerCache();
-const hoje = new Date();
 const state = {
   dados: (cache && cache.dados) || dadosPadrao(APP_ID),
   atualizadoEm: cache ? cache.atualizadoEm : null,
   escId: null,
-  ano: hoje.getFullYear(),
-  mes: hoje.getMonth()
+  ano: 0,
+  mes: 0
 };
 
 function escolherEscala() {
@@ -38,6 +37,14 @@ function escolherEscala() {
 }
 
 const escAtual = () => state.dados.escalas.find(e => e.id === state.escId) || state.dados.escalas[0];
+
+/* mostra o mês do próximo culto (no fim do mês, já abre no mês seguinte) */
+function irParaProximoCulto() {
+  escolherEscala();
+  const m = mesDoProximoCulto(escAtual());
+  state.ano = m.ano;
+  state.mes = m.mes;
+}
 
 function render() {
   escolherEscala();
@@ -72,12 +79,12 @@ async function atualizarDoServidor() {
         state.dados = dados;
         state.atualizadoEm = r.atualizadoEm;
         localStorage.setItem(CACHE_KEY, JSON.stringify({ dados, atualizadoEm: r.atualizadoEm }));
-        render();
       }
       status(`Escala atualizada em ${fmtDataHora(r.atualizadoEm)}`);
     } else {
       status('');
     }
+    render(); // redesenha sempre: atualiza também o destaque de Hoje/Próximo
   } catch (err) {
     console.warn(err);
     status(state.atualizadoEm
@@ -100,14 +107,20 @@ document.addEventListener('click', ev => {
   switch (b.id) {
     case 'btnPrev': if (--state.mes < 0) { state.mes = 11; state.ano--; } render(); break;
     case 'btnNext': if (++state.mes > 11) { state.mes = 0; state.ano++; } render(); break;
-    case 'btnHoje': state.ano = new Date().getFullYear(); state.mes = new Date().getMonth(); render(); break;
+    case 'btnHoje': irParaProximoCulto(); render(); break;
   }
 });
 
-document.addEventListener('visibilitychange', () => { if (!document.hidden) atualizarDoServidor(); });
+/* ao voltar para o app (ex.: deixado aberto de um dia para o outro) */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  render();
+  atualizarDoServidor();
+});
 
 /* ---------- início ---------- */
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+irParaProximoCulto();
 render();
 window.scrollTo(0, 0);
 atualizarDoServidor();
