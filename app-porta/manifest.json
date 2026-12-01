@@ -1,7 +1,7 @@
 {
   "id": "./",
   "name": "Escala – Auxiliares da Porta",
-  "short_name": "Porta",
+  "short_name": "Auxiliares da Porta",
   "description": "Escala dos auxiliares da porta",
   "lang": "pt-BR",
   "start_url": "./index.html",
