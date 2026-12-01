@@ -1,8 +1,8 @@
 /* Funcionamento offline – Escala Auxiliares da Porta
-   A CADA ATUALIZAÇÃO PUBLICADA NO GITHUB, aumente o número abaixo (12 → 13 → ...).
+   A CADA ATUALIZAÇÃO PUBLICADA NO GITHUB, aumente o número abaixo (13 → 14 → ...).
    A escala em si NÃO depende disso: ela vem do servidor (Google Planilhas). */
 const PREFIXO = 'escala-porta-v';
-const CACHE = PREFIXO + '12';
+const CACHE = PREFIXO + '13';
 const ARQUIVOS = [
   './',
   './index.html',
