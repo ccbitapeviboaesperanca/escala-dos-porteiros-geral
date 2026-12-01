@@ -1,8 +1,8 @@
 /* Funcionamento offline – Escala Operadores de Som
-   A CADA ATUALIZAÇÃO PUBLICADA NO GITHUB, aumente o número abaixo (4 → 5 → ...).
+   A CADA ATUALIZAÇÃO PUBLICADA NO GITHUB, aumente o número abaixo (5 → 6 → ...).
    A escala em si NÃO depende disso: ela vem do servidor (Google Planilhas). */
 const PREFIXO = 'escala-som-v';
-const CACHE = PREFIXO + '4';
+const CACHE = PREFIXO + '5';
 const ARQUIVOS = [
   './',
   './index.html',
